@@ -6,7 +6,7 @@ venv/
 .env
 .env.*
 # dados (brutos e agregados) nunca vão para o git; ficam em releases
-data/
+/data/
 # só a versão atual dos artefatos é versionada no git; as demais ficam em GitHub Releases
 artifacts/candidate/
 artifacts/versions/
