@@ -30,56 +30,119 @@ from reportlab.lib.fonts import addMapping
 CONFIG = {
     # ---- Acesso ----
     "url_pagina": "https://luisaassilva.github.io/playmatch/",
-    "url_api": None,           # ex.: "https://playmatch-api.onrender.com"
+    # Troque pela URL do Render quando a API for publicada (ex.: "https://playmatch-api.onrender.com")
+    "url_api": "Pendente: API ainda não publicada no Render (a página funciona em modo demonstração)",
     "url_repo": "https://github.com/luisaassilva/playmatch",
 
     # ---- Versão do modelo em produção ----
-    "versao_modelo": None,     # ex.: "v1.0.0"
-    "data_versao": None,       # ex.: "30/11/2026"
-    "modelo_em_producao": None,  # ex.: "Híbrido (item-item com PMI + TF-IDF)"
-    "limiar_horas": None,      # limiar de horas escolhido na validação, ex.: "2 h"
-    "faixas_confianca": None,  # ex.: "alta: ≥ 200 jogadores em comum; média: 50 a 199; baixa: < 50"
+    "versao_modelo": "v2026.12.07-0221 (demonstração, base sintética)",
+    "data_versao": "06/12/2026",
+    "modelo_em_producao": "Híbrido (item-item com PMI + TF-IDF), escolhido na validação, treinado na base sintética",
+    "limiar_horas": "pendente para a base real; na base sintética, a busca em grade escolheu mais de 5 h",
+    "faixas_confianca": "alta: 100 ou mais jogadores em comum; média: de 20 a 99; baixa: menos de 20, "
+                        "ou recomendação feita só por conteúdo",
 
     # ---- Volume de dados usado no treino ----
-    "n_usuarios": None,        # ex.: "1.250.000"
-    "n_jogos": None,           # ex.: "18.400"
-    "n_interacoes": None,      # ex.: "9.800.000"
-    "pct_kaggle": None,        # ex.: "97%"
-    "pct_api": None,           # ex.: "3%"
-    "pct_removidos": None,     # % de registros removidos na limpeza, ex.: "12%"
+    "n_usuarios": "pendente (base real); demonstração: 3.000 usuários sintéticos",
+    "n_jogos": "pendente (base real); demonstração: 235 jogos fictícios",
+    "n_interacoes": "pendente (base real); demonstração: 32.171 após a limpeza",
+    "pct_kaggle": "pendente",
+    "pct_api": "pendente (importação do Kaggle e coleta ainda não executadas)",
+    "pct_removidos": "pendente (base real); demonstração: 7,96%",
 
     # ---- Métricas no conjunto de teste (strings, ex.: "0,083") ----
     # Ordem das colunas: Precision@10, Recall@10, nDCG@10, Cobertura, Novidade
+    "titulo_metricas": "Resultados no conjunto de teste da <b>base sintética</b> (versão v2026.12.07-0221). "
+                       "Servem para demonstrar o pipeline e o gate; não representam o desempenho com dados reais:",
     "metricas": {
-        "Baseline: popularidade": [None, None, None, None, None],
-        "Baseline: similaridade por tags": [None, None, None, None, None],
-        "Item-item (PMI ou lift)": [None, None, None, None, None],
-        "ALS (implicit)": [None, None, None, None, None],
-        "Híbrido ponderado": [None, None, None, None, None],
+        "Baseline: popularidade": ["0,032", "0,136", "0,086", "0,060", "3,54"],
+        "Baseline: similaridade por tags": ["0,018", "0,074", "0,045", "1,000", "5,21"],
+        "Item-item (PMI)": ["0,078", "0,338", "0,220", "0,919", "4,64"],
+        "ALS (implicit)": ["0,048", "0,198", "0,123", "0,970", "4,99"],
+        "Híbrido item-item + TF-IDF (em uso)": ["0,077", "0,327", "0,213", "0,923", "4,64"],
+        "Híbrido ALS + TF-IDF": ["0,047", "0,196", "0,120", "0,970", "5,00"],
     },
-    "ic_ndcg_producao": None,  # IC 95% do nDCG@10 do modelo em produção, ex.: "[0,091; 0,097]"
+    "ic_ndcg_producao": "[0,198; 0,229] na base sintética (800 usuários de teste, 1.000 reamostragens). "
+                        "Gate: aprovado. As métricas com o dataset do Kaggle estão pendentes",
 
     # ---- Testes de desempenho e usabilidade ----
-    "p95_ms": None,            # 95º percentil no teste de carga (TI10), ex.: "420 ms"
-    "taxa_erro": None,         # ex.: "0,2%"
-    "partida_frio_s": None,    # primeira consulta após hibernação (TI11), ex.: "48 s"
-    "lighthouse": None,        # ex.: "92 (desempenho) / 96 (acessibilidade)"
-    "n_participantes": None,   # ex.: "8"
-    "sus_medio": None,         # ex.: "78,4"
-    "sucesso_tarefas": None,   # ex.: "T1 100%, T2 100%, T3 88%, T4 75%, T5 100%, T6 88%"
-    "compreensao": None,       # ex.: "88% explicaram corretamente a explicação e a confiança"
-    "pct_uteis": None,         # TU22, ex.: "67%"
+    "p95_ms": "pendente (API não publicada)",
+    "taxa_erro": "pendente (API não publicada)",
+    "partida_frio_s": "pendente (API não publicada)",
+    "lighthouse": "pendente (não executado)",
+    "n_participantes": "pendente (sessões não realizadas)",
+    "sus_medio": "pendente",
+    "sucesso_tarefas": "pendente",
+    "compreensao": "pendente",
+    "pct_uteis": "pendente",
 
     # ---- Escopo ----
-    # Texto curto sobre o que foi simplificado ou adiado na v1.0 (ou "Nenhuma.")
-    "simplificacoes": None,
+    "simplificacoes": (
+        "Na data da entrega, a API (Render) e o banco de feedback (Supabase) ainda não foram publicados, e o modelo "
+        "no ar foi treinado com uma <b>base sintética</b> (jogos e jogadores fictícios). A importação do dataset do "
+        "Kaggle e a coleta pela Steam Web API dependem de credenciais ainda não configuradas. Por isso a página "
+        "funciona em <b>modo demonstração</b>: calcula as recomendações no navegador a partir dos artefatos "
+        "publicados (a mesma lógica da API) e não registra votos. O código de todo o pipeline (coleta "
+        "anonimizada, limpeza, item-item, ALS, TF-IDF, híbrido, avaliação, gate e registro de versões), a API e "
+        "os workflows estão prontos no repositório."),
+
+    # ---- Texto extra da seção de testes e da seção de acesso ----
+    "nota_testes": (
+        "O repositório tem 36 testes automatizados (pytest), executados pela CI do GitHub Actions a cada push. "
+        "Em 06/12/2026 todos passaram. Eles cobrem limpeza, matriz, PMI conferido à mão, divisão sem vazamento, "
+        "métricas, partida a frio, híbrido, explicações, filtros, faixas de confiança, gate, registro e "
+        "restauração de versões, API e coleta com a Steam Web API simulada. Os testes de modelo rodaram na base "
+        "sintética; os de carga (Locust), interface (Playwright), Lighthouse, golden set e usabilidade com "
+        "usuários ainda não foram executados."),
+    "nota_acesso": (
+        "<b>Modo demonstração (situação em 06/12/2026):</b> como a API ainda não está publicada, a página calcula "
+        "as recomendações no próprio navegador, com o modelo treinado na base sintética. Os nomes dos jogos são "
+        "fictícios, e os votos útil / não útil não são registrados. Quando a API estiver no ar, a página passa a "
+        "usá-la automaticamente."),
 
     # ---- Resultado de cada caso de teste ----
     # Valores aceitos: "Aprovado", "Reprovado", "Parcial", "Não executado"
-    # Ex.: "TM01": "Aprovado"
-    "resultados": {},
-    # Observação opcional por caso, ex.: "TI11": "48 s; mitigado com keep-alive"
-    "observacoes": {},
+    "resultados": {
+        "TM01": "Aprovado", "TM02": "Aprovado", "TM03": "Aprovado", "TM04": "Aprovado", "TM05": "Parcial",
+        "TM06": "Parcial", "TM07": "Parcial", "TM08": "Parcial", "TM09": "Parcial", "TM10": "Parcial",
+        "TM11": "Não executado", "TM12": "Aprovado", "TM13": "Não executado", "TM14": "Não executado",
+        "TM15": "Parcial", "TM16": "Aprovado", "TM17": "Aprovado", "TM18": "Aprovado", "TM19": "Parcial",
+        "TM20": "Não executado",
+        "TI01": "Aprovado", "TI02": "Parcial", "TI03": "Aprovado", "TI04": "Aprovado", "TI05": "Aprovado",
+        "TI06": "Aprovado", "TI07": "Aprovado", "TI08": "Aprovado", "TI09": "Aprovado", "TI10": "Não executado",
+        "TI11": "Não executado", "TI12": "Aprovado", "TI13": "Parcial", "TI14": "Aprovado", "TI15": "Aprovado",
+        "TI16": "Parcial", "TI17": "Aprovado", "TI18": "Aprovado", "TI19": "Parcial", "TI20": "Não executado",
+        "TI21": "Parcial", "TI22": "Aprovado", "TI23": "Aprovado", "TI24": "Aprovado", "TI25": "Aprovado",
+        "TI26": "Aprovado", "TI27": "Não executado", "TI28": "Parcial", "TI29": "Parcial", "TI30": "Aprovado",
+        "TI31": "Não executado", "TI32": "Não executado",
+        **{f"TU{i:02d}": "Não executado" for i in range(1, 23)},
+    },
+    "observacoes": {
+        "TM01": "relatório de remoção por motivo gerado no treino",
+        "TM03": "teste automatizado; mesma partição com a mesma semente",
+        "TM04": "verificado no código (train.py): busca em grade só na validação",
+        "TM05": "base sintética; nDCG conferido à mão",
+        "TM06": "base sintética: híbrido 0,213 contra 0,086 e 0,045",
+        "TM07": "gate testado; sem versão real anterior",
+        "TM08": "base sintética",
+        "TM09": "reduz jogos populares no top-10; demais critérios não medidos",
+        "TM10": "conteúdo e baixa confiança ok; nDCG do segmento não medido",
+        "TM15": "partição reproduzível; treino completo não reexecutado",
+        "TM16": "100 pares recalculados (base sintética)",
+        "TM19": "CPU, base sintética; tempo com a base real não medido",
+        "TI02": "combinação conferida à mão com 2 jogos",
+        "TI12": "chamadas externas bloqueadas no teste",
+        "TI13": "treino → gate → publicação; coleta testada à parte",
+        "TI16": "troca durante consultas não testada",
+        "TI19": "artefato ausente; corrompido não testado",
+        "TI21": "workflows configurados, ainda não disparados",
+        "TI23": "Steam Web API simulada (mock)",
+        "TI24": "mock",
+        "TI25": "mock; salt fora do repositório",
+        "TI28": "dependências revisadas; bloqueio de rede só na API",
+        "TI29": "página no GitHub Pages; API pendente",
+        "TU01": "página publicada; teste formal pendente",
+    },
 }
 
 # ============================================================================
@@ -150,6 +213,8 @@ def link(chave, rotulo):
     val = CONFIG.get(chave)
     if not val:
         return ph(rotulo)
+    if not str(val).startswith("http"):
+        return val
     return f'<link href="{val}" color="#2E4A7D"><u>{val}</u></link>'
 
 
@@ -573,7 +638,7 @@ def montar():
             linha.append(x if x not in (None, "") else ph(f"{nomes_met[k]} — {nome}", curto=True))
         linhas.append(linha)
     st.append(KeepTogether([
-        p(f"Resultados no conjunto de teste (versão {v('versao_modelo', 'versão do modelo')}):", "corpo"),
+        p(C.get("titulo_metricas") or f"Resultados no conjunto de teste (versão {v('versao_modelo', 'versão do modelo')}):", "corpo"),
         tabela(linhas, [44, 26, 25, 25, 25, 25], negrito_col0=True),
         p(f"Modelo em produção: {v('modelo_em_producao', 'modelo escolhido')}. "
           f"IC 95% do nDCG@10: {v('ic_ndcg_producao', 'IC 95% do nDCG@10')}.", "legenda"),
@@ -754,6 +819,8 @@ def montar():
                       f"{contagem['Parcial']}; reprovados: {contagem['Reprovado']}; não executados: "
                       f"{contagem['Não executado']}"
                       + (f"; sem resultado informado: {contagem['pendente']}" if contagem["pendente"] else "") + ".")
+    if C.get("nota_testes"):
+        st.insert(resumo_idx, p(C["nota_testes"]))
     st.insert(resumo_idx, caixa(resumo_txt))
 
     st.append(p("4.4 Resultados de desempenho e usabilidade", "h2"))
@@ -790,11 +857,14 @@ def montar():
         f"<b>Página do PlayMatch:</b> {link('url_pagina', 'URL da página')}<br/>"
         f"<b>API (documentação interativa do FastAPI):</b> "
         + (f'<link href="{C["url_api"]}/docs" color="#2E4A7D"><u>{C["url_api"]}/docs</u></link>'
-           if C.get("url_api") else ph("URL da API")) + "<br/>"
+           if str(C.get("url_api") or "").startswith("http") else link("url_api", "URL da API")) + "<br/>"
         f"<b>Código-fonte:</b> {link('url_repo', 'URL do repositório')}<br/>"
         "<b>Acesso:</b> público e gratuito, sem login e sem cadastro.",
         fundo=VERDE_CLARO, borda=VERDE))
     st.append(Spacer(1, 6))
+    if C.get("nota_acesso"):
+        st.append(caixa(C["nota_acesso"], fundo=colors.HexColor("#FFF4E5"), borda=LARANJA))
+        st.append(Spacer(1, 4))
     st.append(p("Como usar", "h2"))
     st.extend(numerados([
         "Abra a página em um navegador recente (Chrome, Firefox, Edge ou Safari), no computador ou no celular.",
