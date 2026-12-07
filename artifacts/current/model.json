@@ -1,0 +1,334 @@
+{
+  "version": "v2026.12.07-0221",
+  "code_version": "1.0.0",
+  "created_at": "2026-12-07T02:21:54+00:00",
+  "selected_model": "híbrido (item-item + TF-IDF)",
+  "params": {
+    "min_hours": 5.0,
+    "min_players_per_game": 5,
+    "shrink": 50.0,
+    "min_common": 3,
+    "n_neighbors": 50,
+    "hybrid_k": 10.0,
+    "conf_high": 100,
+    "conf_medium": 20,
+    "als_factors": 32,
+    "als_regularization": 0.1,
+    "als_iterations": 15,
+    "seed": 42,
+    "test_users": 800,
+    "val_users": 400,
+    "min_user_games": 5,
+    "holdout_frac": 0.2,
+    "k": 10,
+    "bootstrap": 1000,
+    "extra": {}
+  },
+  "data": {
+    "source": "sample",
+    "users": 3000,
+    "games_collab": 228,
+    "games_catalog": 235,
+    "interactions": 32171,
+    "composition": {
+      "sample": 1.0
+    },
+    "cleaning": {
+      "entrada": 34952,
+      "invalidos": 2,
+      "jogo_desconhecido": 0,
+      "duplicados": 0,
+      "horas_zeradas": 2770,
+      "jogo_com_poucos_jogadores": 9,
+      "saida": 32171,
+      "removidos_pct": 7.96
+    }
+  },
+  "protocol": {
+    "split": "temporal + leave-n-out",
+    "holdout_frac": 0.2,
+    "min_user_games": 5,
+    "relevance_min_hours": 2.0,
+    "test_users": 800,
+    "val_users": 400,
+    "seed": 42,
+    "bootstrap": 1000,
+    "k": 10
+  },
+  "grid_search": [
+    {
+      "min_hours": 1.0,
+      "shrink": 0.0,
+      "hybrid_k": 10.0,
+      "val_ndcg@10": 0.1132
+    },
+    {
+      "min_hours": 1.0,
+      "shrink": 0.0,
+      "hybrid_k": 30.0,
+      "val_ndcg@10": 0.1195
+    },
+    {
+      "min_hours": 1.0,
+      "shrink": 0.0,
+      "hybrid_k": 100.0,
+      "val_ndcg@10": 0.12694
+    },
+    {
+      "min_hours": 1.0,
+      "shrink": 10.0,
+      "hybrid_k": 10.0,
+      "val_ndcg@10": 0.15431
+    },
+    {
+      "min_hours": 1.0,
+      "shrink": 10.0,
+      "hybrid_k": 30.0,
+      "val_ndcg@10": 0.15129
+    },
+    {
+      "min_hours": 1.0,
+      "shrink": 10.0,
+      "hybrid_k": 100.0,
+      "val_ndcg@10": 0.14903
+    },
+    {
+      "min_hours": 1.0,
+      "shrink": 50.0,
+      "hybrid_k": 10.0,
+      "val_ndcg@10": 0.20389
+    },
+    {
+      "min_hours": 1.0,
+      "shrink": 50.0,
+      "hybrid_k": 30.0,
+      "val_ndcg@10": 0.20136
+    },
+    {
+      "min_hours": 1.0,
+      "shrink": 50.0,
+      "hybrid_k": 100.0,
+      "val_ndcg@10": 0.17559
+    },
+    {
+      "min_hours": 2.0,
+      "shrink": 0.0,
+      "hybrid_k": 10.0,
+      "val_ndcg@10": 0.11719
+    },
+    {
+      "min_hours": 2.0,
+      "shrink": 0.0,
+      "hybrid_k": 30.0,
+      "val_ndcg@10": 0.11367
+    },
+    {
+      "min_hours": 2.0,
+      "shrink": 0.0,
+      "hybrid_k": 100.0,
+      "val_ndcg@10": 0.1313
+    },
+    {
+      "min_hours": 2.0,
+      "shrink": 10.0,
+      "hybrid_k": 10.0,
+      "val_ndcg@10": 0.15971
+    },
+    {
+      "min_hours": 2.0,
+      "shrink": 10.0,
+      "hybrid_k": 30.0,
+      "val_ndcg@10": 0.15406
+    },
+    {
+      "min_hours": 2.0,
+      "shrink": 10.0,
+      "hybrid_k": 100.0,
+      "val_ndcg@10": 0.15071
+    },
+    {
+      "min_hours": 2.0,
+      "shrink": 50.0,
+      "hybrid_k": 10.0,
+      "val_ndcg@10": 0.20187
+    },
+    {
+      "min_hours": 2.0,
+      "shrink": 50.0,
+      "hybrid_k": 30.0,
+      "val_ndcg@10": 0.2033
+    },
+    {
+      "min_hours": 2.0,
+      "shrink": 50.0,
+      "hybrid_k": 100.0,
+      "val_ndcg@10": 0.17267
+    },
+    {
+      "min_hours": 5.0,
+      "shrink": 0.0,
+      "hybrid_k": 10.0,
+      "val_ndcg@10": 0.12411
+    },
+    {
+      "min_hours": 5.0,
+      "shrink": 0.0,
+      "hybrid_k": 30.0,
+      "val_ndcg@10": 0.1265
+    },
+    {
+      "min_hours": 5.0,
+      "shrink": 0.0,
+      "hybrid_k": 100.0,
+      "val_ndcg@10": 0.13057
+    },
+    {
+      "min_hours": 5.0,
+      "shrink": 10.0,
+      "hybrid_k": 10.0,
+      "val_ndcg@10": 0.17998
+    },
+    {
+      "min_hours": 5.0,
+      "shrink": 10.0,
+      "hybrid_k": 30.0,
+      "val_ndcg@10": 0.17357
+    },
+    {
+      "min_hours": 5.0,
+      "shrink": 10.0,
+      "hybrid_k": 100.0,
+      "val_ndcg@10": 0.14601
+    },
+    {
+      "min_hours": 5.0,
+      "shrink": 50.0,
+      "hybrid_k": 10.0,
+      "val_ndcg@10": 0.20531
+    },
+    {
+      "min_hours": 5.0,
+      "shrink": 50.0,
+      "hybrid_k": 30.0,
+      "val_ndcg@10": 0.20519
+    },
+    {
+      "min_hours": 5.0,
+      "shrink": 50.0,
+      "hybrid_k": 100.0,
+      "val_ndcg@10": 0.16143
+    }
+  ],
+  "validation": {
+    "híbrido (item-item + TF-IDF)": 0.20531,
+    "híbrido (ALS + TF-IDF)": 0.10689
+  },
+  "metrics": {
+    "test": {
+      "popularidade": {
+        "users": 800,
+        "precision@10": 0.032125,
+        "recall@10": 0.13558739177489176,
+        "ndcg@10": 0.08605778005336512,
+        "ndcg@10_ci95": [
+          0.07490061224106256,
+          0.0972029441830968
+        ],
+        "coverage": 0.059574468085106386,
+        "novelty": 3.5407389215898695
+      },
+      "similaridade por tags": {
+        "users": 800,
+        "precision@10": 0.0175,
+        "recall@10": 0.07418749999999999,
+        "ndcg@10": 0.045302305780766966,
+        "ndcg@10_ci95": [
+          0.03677415666675312,
+          0.054153966563361106
+        ],
+        "coverage": 1.0,
+        "novelty": 5.214429388688508
+      },
+      "item-item": {
+        "users": 800,
+        "precision@10": 0.078375,
+        "recall@10": 0.33758441558441554,
+        "ndcg@10": 0.21955639349786737,
+        "ndcg@10_ci95": [
+          0.20331865824355969,
+          0.23626912299706973
+        ],
+        "coverage": 0.9191489361702128,
+        "novelty": 4.637749787799671
+      },
+      "ALS": {
+        "users": 800,
+        "precision@10": 0.048125,
+        "recall@10": 0.1983582251082251,
+        "ndcg@10": 0.12324978320274617,
+        "ndcg@10_ci95": [
+          0.10971483738855918,
+          0.1350283230665364
+        ],
+        "coverage": 0.9702127659574468,
+        "novelty": 4.993289404168147
+      },
+      "híbrido (item-item + TF-IDF)": {
+        "users": 800,
+        "precision@10": 0.076625,
+        "recall@10": 0.3266955266955267,
+        "ndcg@10": 0.21299859961616613,
+        "ndcg@10_ci95": [
+          0.19780887711263778,
+          0.22934316497002236
+        ],
+        "coverage": 0.9234042553191489,
+        "novelty": 4.641598944717781
+      },
+      "híbrido (ALS + TF-IDF)": {
+        "users": 800,
+        "precision@10": 0.04675,
+        "recall@10": 0.19545891955266953,
+        "ndcg@10": 0.12041729130756114,
+        "ndcg@10_ci95": [
+          0.10673944494243731,
+          0.13266219160266068
+        ],
+        "coverage": 0.9702127659574468,
+        "novelty": 4.995541349781657
+      }
+    },
+    "served": {
+      "users": 800,
+      "precision@10": 0.076625,
+      "recall@10": 0.3266955266955267,
+      "ndcg@10": 0.21299859961616613,
+      "ndcg@10_ci95": [
+        0.19780887711263778,
+        0.22934316497002236
+      ],
+      "coverage": 0.9234042553191489,
+      "novelty": 4.641598944717781
+    },
+    "production_on_same_test": null
+  },
+  "gate": {
+    "approved": true,
+    "reasons": [
+      "Supera os baselines, não é inferior à versão em produção e reduz o viés de popularidade."
+    ]
+  },
+  "usage": {
+    "votos": 0,
+    "taxa_util": null,
+    "consultas": 0,
+    "p95_ms": null,
+    "taxa_erro": null
+  },
+  "limitations": [
+    "Versão de demonstração treinada com base SINTÉTICA (jogos e jogadores fictícios).",
+    "Jogos com poucos jogadores são recomendados por conteúdo e marcados como baixa confiança.",
+    "Recomendações refletem o comportamento dos jogadores da base, não a qualidade dos jogos."
+  ],
+  "train_seconds": 12.6
+}

@@ -1,0 +1,11 @@
+name: Manter API ativa
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    if: vars.API_URL != ''
+    steps:
+      - run: curl -fsS --max-time 120 "${{ vars.API_URL }}/health" || echo "API nao respondeu"

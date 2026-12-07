@@ -1,0 +1,6 @@
+# Pipeline offline (GitHub Actions): coleta, treino e avaliação
+-r requirements.txt
+scikit-learn>=1.5
+implicit>=0.7.2
+requests>=2.32
+kaggle>=1.6

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PlayMatch · jogos por afinidade de público</title>
+  <meta name="description" content="Recomendações de jogos de PC com base no que jogadores parecidos com você jogam.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topo">
+    <div class="wrap">
+      <h1>PlayMatch</h1>
+      <p class="sub">Diga de quais jogos você gostou. Mostramos o que o mesmo público também joga, mesmo de outros gêneros.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="painel" aria-labelledby="t-busca">
+      <h2 id="t-busca">1. Escolha de 1 a 5 jogos</h2>
+      <div class="busca">
+        <label for="q">Nome do jogo</label>
+        <input id="q" type="text" autocomplete="off" placeholder="Digite pelo menos 3 letras"
+               role="combobox" aria-expanded="false" aria-controls="sugestoes" aria-autocomplete="list">
+        <ul id="sugestoes" role="listbox" class="sugestoes" hidden></ul>
+      </div>
+      <p id="msg-busca" class="aviso" aria-live="polite"></p>
+      <ul id="selecionados" class="chips" aria-label="Jogos selecionados"></ul>
+
+      <fieldset class="filtros">
+        <legend>Filtros (opcionais)</legend>
+        <div class="filtro">
+          <label for="pmin">Preço mínimo (US$)</label>
+          <input id="pmin" type="number" min="0" step="1" inputmode="decimal">
+        </div>
+        <div class="filtro">
+          <label for="pmax">Preço máximo (US$)</label>
+          <input id="pmax" type="number" min="0" step="1" inputmode="decimal">
+        </div>
+        <div class="filtro check">
+          <input id="outro-genero" type="checkbox">
+          <label for="outro-genero">Só jogos de gênero diferente dos escolhidos</label>
+        </div>
+        <button id="limpar" type="button" class="sec">Limpar filtros</button>
+      </fieldset>
+
+      <button id="recomendar" type="button" class="pri" disabled>Recomendar</button>
+    </section>
+
+    <section class="painel" aria-labelledby="t-res">
+      <h2 id="t-res">2. Recomendações</h2>
+      <details class="legenda">
+        <summary>O que significa o nível de confiança?</summary>
+        <p><span class="conf alta">alta</span> muitos jogadores em comum entre os jogos.
+           <span class="conf média">média</span> evidência moderada.
+           <span class="conf baixa">baixa</span> poucos jogadores em comum, ou jogo recente sugerido pelo conteúdo
+           (tags, gêneros e descrição). Trate com mais cautela.</p>
+      </details>
+      <div id="status" aria-live="polite"></div>
+      <ol id="resultados" class="cards"></ol>
+    </section>
+
+    <section class="painel" id="sobre" aria-labelledby="t-sobre">
+      <h2 id="t-sobre">Sobre o modelo</h2>
+      <div id="modelo">Carregando…</div>
+    </section>
+  </main>
+
+  <footer class="wrap rodape">
+    <p>O PlayMatch sugere; a decisão é sempre sua. Não pedimos login e não guardamos dados pessoais:
+       o voto útil / não útil é anônimo. Dados: <i>Game Recommendations on Steam</i> (Kaggle, CC0)
+       e perfis públicos da Steam Web API, anonimizados.</p>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

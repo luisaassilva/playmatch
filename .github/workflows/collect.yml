@@ -1,0 +1,39 @@
+name: Coleta diaria (Steam Web API)
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: coleta
+jobs:
+  coleta:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      STEAM_API_KEY: ${{ secrets.STEAM_API_KEY }}
+      STEAM_SEED_IDS: ${{ secrets.STEAM_SEED_IDS }}
+      PLAYMATCH_SALT: ${{ secrets.PLAYMATCH_SALT }}
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements-pipeline.txt
+      - name: Baixar dados agregados anteriores
+        run: |
+          gh release download data-steam -D data/steam -p '*.parquet' || echo "sem coleta anterior"
+          gh release download data-kaggle -D data/kaggle -p games.parquet || echo "sem catalogo do Kaggle"
+      - name: Coletar (incremental, so perfis publicos, SteamID com hash)
+        run: python -m playmatch.collect_steam --out data/steam --budget 50000
+      - name: Publicar dados agregados
+        run: |
+          ls data/steam/*.parquet >/dev/null 2>&1 || { echo "nada coletado"; exit 0; }
+          gh release view data-steam >/dev/null 2>&1 || gh release create data-steam --prerelease \
+            --title "Dados agregados da Steam Web API" --notes "Interacoes anonimizadas (hash + salt). Atualizado pela coleta diaria."
+          gh release upload data-steam data/steam/*.parquet --clobber
+      - name: Manter o banco ativo
+        if: env.DATABASE_URL != ''
+        run: python -c "from playmatch.storage import Storage; Storage().log_request('/collect', 200, 0)"

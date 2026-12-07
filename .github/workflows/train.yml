@@ -1,0 +1,76 @@
+name: Retreino semanal
+on:
+  schedule:
+    - cron: "0 4 * * 1"
+  workflow_dispatch:
+    inputs:
+      source:
+        description: "Base: auto (Kaggle + Steam se houver), sample (sintetica)"
+        default: auto
+permissions:
+  contents: write
+concurrency: treino
+jobs:
+  treino:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      GH_TOKEN: ${{ github.token }}
+      OPENBLAS_NUM_THREADS: "1"
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements-pipeline.txt
+      - name: Baixar dados e a versao em producao
+        run: |
+          gh release download data-kaggle -D data/kaggle || echo "sem dados do Kaggle"
+          gh release download data-steam -D data/steam -p '*.parquet' || echo "sem coleta da Steam"
+          mkdir -p artifacts/production
+          gh release download -D artifacts/production -p '*.parquet' -p 'model.json' \
+            || cp artifacts/current/* artifacts/production/
+      - name: Treinar, avaliar e passar pelo gate
+        id: train
+        run: |
+          SRC="${{ github.event.inputs.source || 'auto' }}"
+          if [ "$SRC" = "auto" ]; then
+            if [ -f data/kaggle/interactions.parquet ]; then SRC=parquet; else SRC=sample; fi
+          fi
+          set +e
+          python -m playmatch.train --source "$SRC" --out artifacts/candidate --production artifacts/production
+          code=$?
+          set -e
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          if [ $code -ne 0 ] && [ $code -ne 3 ]; then exit $code; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: relatorio-avaliacao
+          path: artifacts/candidate/report.json
+      - name: Publicar versao aprovada
+        if: steps.train.outputs.code == '0'
+        run: |
+          V=$(python -c "import json;print(json.load(open('artifacts/candidate/model.json',encoding='utf-8'))['version'])")
+          python - <<'PY' > notes.md
+          import json
+          m = json.load(open("artifacts/candidate/model.json", encoding="utf-8"))
+          s = m["metrics"]["served"]
+          print(f"Modelo: {m['selected_model']}\n")
+          print(f"nDCG@10 = {s['ndcg@10']:.4f} (IC 95% {s['ndcg@10_ci95'][0]:.4f} a {s['ndcg@10_ci95'][1]:.4f})")
+          print(f"Precision@10 = {s['precision@10']:.4f} | Recall@10 = {s['recall@10']:.4f}")
+          print(f"Cobertura = {s['coverage']:.3f} | Novidade = {s['novelty']:.2f}\n")
+          print("Gate: " + " ".join(m["gate"]["reasons"]))
+          PY
+          gh release create "model-$V" artifacts/candidate/neighbors.parquet artifacts/candidate/games.parquet \
+            artifacts/candidate/model.json artifacts/candidate/report.json --title "Modelo $V" --notes-file notes.md --latest
+      - name: Recarregar a API no Render
+        if: steps.train.outputs.code == '0' && env.RENDER_DEPLOY_HOOK != ''
+        env:
+          RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+        run: curl -fsS -X POST "$RENDER_DEPLOY_HOOK"
+      - name: Versao reprovada
+        if: steps.train.outputs.code == '3'
+        run: echo "::notice::Candidata reprovada pelo gate; a versao anterior continua no ar. Veja o relatorio."

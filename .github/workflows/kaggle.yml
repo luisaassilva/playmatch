@@ -1,0 +1,28 @@
+name: Importar dataset do Kaggle (uma vez)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  kaggle:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+      KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements-pipeline.txt
+      - name: Baixar e converter para Parquet
+        run: |
+          kaggle datasets download -d antonkozyriev/game-recommendations-on-steam -p data/raw --unzip
+          python -m playmatch.prepare_kaggle --raw data/raw --out data/kaggle
+      - name: Guardar como release
+        run: |
+          gh release view data-kaggle >/dev/null 2>&1 || gh release create data-kaggle --prerelease \
+            --title "Dataset do Kaggle (Parquet agregado)" --notes "Game Recommendations on Steam (CC0), convertido uma vez."
+          gh release upload data-kaggle data/kaggle/*.parquet --clobber

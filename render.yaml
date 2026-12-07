@@ -1,0 +1,20 @@
+# Blueprint do Render (Free Web Service) para a API do PlayMatch.
+services:
+  - type: web
+    name: playmatch-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn api.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      # baixa os artefatos da última versão aprovada (GitHub Release); sem release, usa artifacts/current
+      - key: MODEL_RELEASE_BASE
+        value: https://github.com/luisaassilva/playmatch/releases/latest/download
+      - key: ALLOWED_ORIGINS
+        value: https://luisaassilva.github.io
+      # PostgreSQL do Supabase (preencher no painel do Render; não versionar)
+      - key: DATABASE_URL
+        sync: false
