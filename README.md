@@ -26,6 +26,11 @@ Equipe: Luisa e Lucas Giovani · Entrega: 06/12/2026
 
 Na primeira consulta depois de um tempo parada, a API gratuita pode levar até 1 minuto para acordar.
 
+**Modo demonstração:** se a API não responder, a página usa `web/data/playmatch.json` (exportado de
+`artifacts/current` com `python -m playmatch.export_web`) e faz a mesma combinação de vizinhos no navegador.
+Nesse modo os votos não são registrados. Depois que a API estiver no Render, defina
+`PLAYMATCH_LOCAL_FALLBACK = false` em `web/config.js`.
+
 ## Arquitetura
 
 ```

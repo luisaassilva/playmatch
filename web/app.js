@@ -15,7 +15,7 @@ function el(tag, props = {}, ...children) {
   return n;
 }
 
-async function api(path, opts = {}, timeoutMs = 90000) {
+async function apiRemote(path, opts = {}, timeoutMs = 90000) {
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
@@ -29,6 +29,105 @@ async function api(path, opts = {}, timeoutMs = 90000) {
     }
     return body;
   } finally { clearTimeout(t); }
+}
+
+// ------------------------------------------------------------ modo demonstração (sem API)
+// Se a API não responder, a página usa os artefatos exportados em data/playmatch.json e faz a
+// mesma combinação de vizinhos no navegador. Votos não são registrados nesse modo.
+let mode = null;            // "remote" | "local"
+let LOCAL = null;
+
+async function api(path, opts = {}, timeoutMs = 90000) {
+  if (!mode) await detectMode();
+  return mode === "local" ? localApi(path, opts) : apiRemote(path, opts, timeoutMs);
+}
+
+let detecting = null;
+function detectMode() {
+  detecting = detecting || (async () => {
+    try {
+      await apiRemote("/health", {}, 8000);
+      mode = "remote";
+    } catch (e) {
+      if (!window.PLAYMATCH_LOCAL_FALLBACK) { mode = "remote"; return; }
+      LOCAL = await (await fetch("data/playmatch.json")).json();
+      LOCAL.byId = new Map(LOCAL.games.map((g) => [g.app_id, { ...g, norm: norm(g.title) }]));
+      mode = "local";
+      document.querySelector("main").prepend(el("p", { class: "info", role: "status" },
+        "Modo demonstração: a API está fora do ar, então as recomendações são calculadas no seu navegador "
+        + `com os artefatos da versão ${LOCAL.model.version}. Os votos não são registrados neste modo.`));
+    }
+  })();
+  return detecting;
+}
+
+const norm = (s) => s.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "");
+const fail = (status, msg) => { throw Object.assign(new Error(msg), { status }); };
+
+function localApi(path, opts) {
+  const url = new URL(path, "http://x");
+  if (url.pathname === "/health") return { status: "ok", model_version: LOCAL.model.version };
+  if (url.pathname === "/model") return LOCAL.model;
+  if (url.pathname === "/feedback") fail(503, "Votos não são registrados no modo demonstração.");
+  if (url.pathname === "/games/search") {
+    const q = norm(url.searchParams.get("q").trim());
+    const hits = [...LOCAL.byId.values()].filter((g) => g.norm.includes(q));
+    hits.sort((a, b) => (b.norm.startsWith(q) - a.norm.startsWith(q)) || (b.players - a.players)
+      || a.title.localeCompare(b.title));
+    return { items: hits.slice(0, 8).map((g) => ({ app_id: g.app_id, title: g.title,
+      available: String(g.app_id) in LOCAL.neighbors })) };
+  }
+  if (url.pathname === "/recommend") return localRecommend(JSON.parse(opts.body));
+  fail(404, "Caminho desconhecido.");
+}
+
+function localRecommend(body) {
+  const games = [...new Set(body.games)];
+  if (games.length < 1 || games.length > 5) fail(422, "Informe de 1 a 5 jogos diferentes.");
+  const { price_min: pmin, price_max: pmax, different_genre: diff } = body;
+  if (pmin !== null && pmax !== null && pmin > pmax) fail(422, "O preço mínimo não pode ser maior que o máximo.");
+  const missing = games.filter((g) => !LOCAL.byId.has(g));
+  if (missing.length) fail(404, `Jogo(s) não encontrado(s) na base: ${missing}.`);
+  const usable = games.filter((g) => String(g) in LOCAL.neighbors);
+  if (!usable.length) fail(422, "Ainda não há dados suficientes sobre os jogos informados.");
+
+  const total = new Map(), best = new Map(), inputs = new Set(usable);
+  for (const g of usable) {
+    for (const row of LOCAL.neighbors[String(g)]) {
+      const [j, s] = row;
+      if (inputs.has(j)) continue;
+      total.set(j, (total.get(j) || 0) + s);
+      if (!best.has(j) || s > best.get(j).s) best.set(j, { s, g, row });
+    }
+  }
+  const inputGenres = new Set(usable.flatMap((g) => LOCAL.byId.get(g).genres));
+  const priceFilter = pmin !== null || pmax !== null;
+  const m = LOCAL.model, cfg = m.confidence_thresholds;
+  const ranked = [...total.entries()].sort((a, b) => (b[1] - a[1]) || (a[0] - b[0]));
+  const items = [];
+  for (const [j, score] of ranked) {
+    const g = LOCAL.byId.get(j);
+    if (!g) continue;
+    if (priceFilter && (g.price === null || (pmin !== null && g.price < pmin) || (pmax !== null && g.price > pmax))) continue;
+    if (diff && g.genres.some((x) => inputGenres.has(x))) continue;
+    const { g: src, row } = best.get(j);
+    const [, , common, pct, content] = row;
+    const a = LOCAL.byId.get(src).title;
+    const conf = content || common < cfg["média"] ? "baixa" : common >= cfg["alta"] ? "alta" : "média";
+    const explanation = content || common === 0
+      ? `Parecido com ${a} em tags, gêneros e descrição. Ainda há poucos dados de jogadores para sugerir pelo comportamento.`
+      : `${Math.round(100 * pct)}% de quem jogou mais de ${m.min_hours} h de ${a} também jogou ${g.title} (${common} jogadores em comum).`;
+    items.push({ app_id: j, title: g.title, price: g.price, genres: g.genres, score: Math.round(score * 1e4) / 1e4,
+      because_of: src, common_players: common, confidence: conf, explanation });
+    if (items.length === 10) break;
+  }
+  let warning = null;
+  if (items.length < 10) {
+    warning = priceFilter || diff
+      ? `Só ${items.length} recomendações atendem aos filtros escolhidos. Tente ampliar a faixa de preço ou desligar o filtro de gênero.`
+      : `Só ${items.length} jogos relacionados aos escolhidos foram encontrados na base atual.`;
+  }
+  return { model_version: m.version, items, warning };
 }
 
 const money = (p) => (p === null ? "preço não informado" : p === 0 ? "gratuito" : "US$ " + p.toFixed(2));
